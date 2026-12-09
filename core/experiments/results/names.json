@@ -1,0 +1,426 @@
+{
+ "n": 10000,
+ "positives": 5008,
+ "counts": {
+  "random": 1518,
+  "sibling": 1004,
+  "different_initial": 480,
+  "confusable_given": 1990,
+  "spelling": 1605,
+  "typo": 282,
+  "format / order": 2259,
+  "word or initial missing": 278,
+  "order": 134,
+  "initial expanded": 235,
+  "script": 147,
+  "joined/split words": 68
+ },
+ "rows": [
+  {
+   "name": "Exact match (case/punctuation ignored)",
+   "threshold": 0.5,
+   "auc": null,
+   "accuracy": 0.6206,
+   "precision": 0.9991776315789473,
+   "recall": 0.24261182108626198,
+   "f1": 0.3904241645244216,
+   "perCategory": {
+    "random": 0.9993412384716732,
+    "sibling": 1,
+    "different_initial": 1,
+    "confusable_given": 1,
+    "spelling": 0.12710280373831775,
+    "typo": 0.0035460992907801418,
+    "format / order": 0.4156706507304117,
+    "word or initial missing": 0.10071942446043165,
+    "order": 0.09701492537313433,
+    "initial expanded": 0.09787234042553192,
+    "script": 0.027210884353741496,
+    "joined/split words": 0.04411764705882353
+   }
+  },
+  {
+   "name": "Levenshtein ratio",
+   "threshold": 0.31,
+   "auc": 0.7992214860070042,
+   "accuracy": 0.7161,
+   "precision": 0.6748347573754635,
+   "recall": 0.8358626198083067,
+   "f1": 0.7467665685487468,
+   "perCategory": {
+    "random": 0.9156785243741765,
+    "sibling": 0.5547808764940239,
+    "different_initial": 0.22083333333333333,
+    "confusable_given": 0.46331658291457284,
+    "spelling": 0.8087227414330218,
+    "typo": 0.7907801418439716,
+    "format / order": 0.8928729526339088,
+    "word or initial missing": 0.8633093525179856,
+    "order": 0.48507462686567165,
+    "initial expanded": 0.7404255319148936,
+    "script": 0.7482993197278912,
+    "joined/split words": 0.8676470588235294
+   }
+  },
+  {
+   "name": "Token-sort Levenshtein",
+   "threshold": 0.37,
+   "auc": 0.9038750739201893,
+   "accuracy": 0.7961,
+   "precision": 0.7304766340630336,
+   "recall": 0.9394968051118211,
+   "f1": 0.8219058433050921,
+   "perCategory": {
+    "random": 0.9519104084321476,
+    "sibling": 0.6414342629482072,
+    "different_initial": 0.22916666666666666,
+    "confusable_given": 0.5311557788944724,
+    "spelling": 0.9333333333333333,
+    "typo": 0.925531914893617,
+    "format / order": 0.9557326250553342,
+    "word or initial missing": 0.960431654676259,
+    "order": 1,
+    "initial expanded": 0.8765957446808511,
+    "script": 0.7959183673469388,
+    "joined/split words": 0.9264705882352942
+   }
+  },
+  {
+   "name": "Jaro-Winkler (token-sorted)",
+   "threshold": 0.71,
+   "auc": 0.9057752787847136,
+   "accuracy": 0.8156,
+   "precision": 0.7715413662890491,
+   "recall": 0.8975638977635783,
+   "f1": 0.8297950895329519,
+   "perCategory": {
+    "random": 0.97167325428195,
+    "sibling": 0.7569721115537849,
+    "different_initial": 0.3416666666666667,
+    "confusable_given": 0.6341708542713568,
+    "spelling": 0.8872274143302181,
+    "typo": 0.925531914893617,
+    "format / order": 0.9194333776007083,
+    "word or initial missing": 0.920863309352518,
+    "order": 0.9701492537313433,
+    "initial expanded": 0.7702127659574468,
+    "script": 0.7210884353741497,
+    "joined/split words": 0.8823529411764706
+   }
+  },
+  {
+   "name": "Soundex token set",
+   "threshold": 0.67,
+   "auc": 0.8963438546402679,
+   "accuracy": 0.8884,
+   "precision": 0.8821681068342498,
+   "recall": 0.896964856230032,
+   "f1": 0.8895049504950495,
+   "perCategory": {
+    "random": 0.9802371541501976,
+    "sibling": 0.9770916334661355,
+    "different_initial": 0.23125,
+    "confusable_given": 0.9105527638190954,
+    "spelling": 0.8841121495327103,
+    "typo": 0.7553191489361702,
+    "format / order": 0.9561752988047809,
+    "word or initial missing": 0.9136690647482014,
+    "order": 0.9776119402985075,
+    "initial expanded": 0.8723404255319149,
+    "script": 0.5918367346938775,
+    "joined/split words": 0.3382352941176471
+   }
+  },
+  {
+   "name": "Our features + logistic regression",
+   "threshold": 0.5,
+   "auc": 0.9942945853941386,
+   "accuracy": 0.9735,
+   "precision": 0.964362639514392,
+   "recall": 0.983426517571885,
+   "f1": 0.9738012852199704,
+   "perCategory": {
+    "random": 0.9907773386034255,
+    "sibling": 0.9930278884462151,
+    "different_initial": 0.8666666666666667,
+    "confusable_given": 0.9512562814070352,
+    "spelling": 0.9850467289719627,
+    "typo": 0.8794326241134752,
+    "format / order": 0.9982293050022134,
+    "word or initial missing": 0.9964028776978417,
+    "order": 1,
+    "initial expanded": 0.9829787234042553,
+    "script": 0.9183673469387755,
+    "joined/split words": 0.9411764705882353
+   }
+  },
+  {
+   "name": "NaamMatch (our features + MLP)",
+   "threshold": 0.5,
+   "auc": 0.9965059110551323,
+   "accuracy": 0.986,
+   "precision": 0.9795114263199369,
+   "recall": 0.9928115015974441,
+   "f1": 0.9861166203887347,
+   "perCategory": {
+    "random": 0.9914361001317523,
+    "sibling": 0.9940239043824701,
+    "different_initial": 0.9666666666666667,
+    "confusable_given": 0.9653266331658291,
+    "spelling": 0.9931464174454828,
+    "typo": 0.9468085106382979,
+    "format / order": 0.9995573262505534,
+    "word or initial missing": 1,
+    "order": 1,
+    "initial expanded": 1,
+    "script": 0.9591836734693877,
+    "joined/split words": 0.9558823529411765
+   }
+  }
+ ],
+ "sameShownSame": 0.9764376996805112,
+ "diffFlagged": 0.9859775641025641,
+ "msPerPair": 0.10361436249999997,
+ "examples": [
+  {
+   "a": "R Pushpa",
+   "b": "RAJES",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "Rukhsar",
+   "b": "AYESHA",
+   "same": 0,
+   "kind": "sibling"
+  },
+  {
+   "a": "Devi Vignesh",
+   "b": "க. தேவி",
+   "same": 0,
+   "kind": "different_initial"
+  },
+  {
+   "a": "Shahid Shaikh",
+   "b": "DEEPA SHAIKH",
+   "same": 0,
+   "kind": "confusable_given"
+  },
+  {
+   "a": "FATIMA SHAIKH",
+   "b": "FATIMA",
+   "same": 1,
+   "kind": "spelling+format"
+  },
+  {
+   "a": "ANITA YADAV",
+   "b": "Yadav Ainta",
+   "same": 1,
+   "kind": "middle_dropped+surname_first+typo"
+  },
+  {
+   "a": "MOHAMMED",
+   "b": "MOHAMMED",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "Shri Arumugam P.",
+   "b": "P Arumugam",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "P.KARUPPA SAMY",
+   "b": "Karuppasamy Palanee Samy",
+   "same": 1,
+   "kind": "initial_expanded+split+spelling"
+  },
+  {
+   "a": "MURUGAN P.",
+   "b": "MMURUGAN P.",
+   "same": 1,
+   "kind": "spelling"
+  },
+  {
+   "a": "Singh Sarita",
+   "b": "ASA SINGH D/O YOGESH",
+   "same": 0,
+   "kind": "sibling"
+  },
+  {
+   "a": "N. V. Divya",
+   "b": "SUNITA DHEVI YADAV",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "RANI D",
+   "b": "D. Rajeshwari",
+   "same": 0,
+   "kind": "confusable_given"
+  },
+  {
+   "a": "Kailash Tiwari",
+   "b": "Mr. Kailash Tiwari",
+   "same": 1,
+   "kind": "honorific"
+  },
+  {
+   "a": "Prakash Karthik",
+   "b": "DINESH K.",
+   "same": 0,
+   "kind": "sibling"
+  },
+  {
+   "a": "arumugam suresh",
+   "b": "ARUMUGAM SURESH",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "SUNITA MUKHERJEE",
+   "b": "Sunita Mukherjee",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "NARESH PRATAP VERMA",
+   "b": "NARESH PRATAP VERMA",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "DIVYA P.",
+   "b": "DIVYA D.",
+   "same": 0,
+   "kind": "different_initial"
+  },
+  {
+   "a": "D. DEVI",
+   "b": "Poonam Devi Singh",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "M. DIVYA",
+   "b": "M.Divy",
+   "same": 1,
+   "kind": "spelling+format"
+  },
+  {
+   "a": "SINGH ASHA BAI",
+   "b": "ASHA BAI SINGH",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "PRAKASH",
+   "b": "PRABHU G. V",
+   "same": 0,
+   "kind": "confusable_given"
+  },
+  {
+   "a": "Naresh Mukherjee",
+   "b": "NARESH MUKHERJEE",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "kamla singh",
+   "b": "Punam Yadav",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "KAILASH KUMAR THAKUR",
+   "b": "Thakur Llalit",
+   "same": 0,
+   "kind": "sibling"
+  },
+  {
+   "a": "KAVITHA N. K.",
+   "b": "Kkavitha Kathiresan",
+   "same": 1,
+   "kind": "initial_expanded+spelling"
+  },
+  {
+   "a": "Dinesh Palani Samy",
+   "b": "D. KAVITHA",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "V.R Murugan",
+   "b": "Murugaan Rajesh",
+   "same": 1,
+   "kind": "initial_expanded+spelling"
+  },
+  {
+   "a": "D. DIVYA",
+   "b": "Kumari D DIVYA",
+   "same": 1,
+   "kind": "honorific"
+  },
+  {
+   "a": "M D. palani samy",
+   "b": "N P ANITHA",
+   "same": 0,
+   "kind": "random"
+  },
+  {
+   "a": "VIGNESH VIGNESH",
+   "b": "A. VIGNESH",
+   "same": 0,
+   "kind": "different_initial"
+  },
+  {
+   "a": "K. Murugan",
+   "b": "murugan M",
+   "same": 0,
+   "kind": "different_initial"
+  },
+  {
+   "a": "Kumari N. Devi D/O NATARAJAN",
+   "b": "N. dhevi",
+   "same": 1,
+   "kind": "spelling"
+  },
+  {
+   "a": "Sarita Kumari Mukherjee",
+   "b": "SARITA MUKHERJEE",
+   "same": 1,
+   "kind": "middle_dropped"
+  },
+  {
+   "a": "VIKAS MUKHERJEE",
+   "b": "Prakash Mukherjee",
+   "same": 0,
+   "kind": "confusable_given"
+  },
+  {
+   "a": "ABDUL RAHMAN SHEIKH",
+   "b": "ABDUL RAHMAN SHEIKH",
+   "same": 1,
+   "kind": "format"
+  },
+  {
+   "a": "P NATARAJAN",
+   "b": "Prakash P",
+   "same": 0,
+   "kind": "sibling"
+  },
+  {
+   "a": "Rajesh Palanisamy",
+   "b": "PRAAKASH P",
+   "same": 0,
+   "kind": "sibling"
+  },
+  {
+   "a": "DINESH K.",
+   "b": "RAJES K",
+   "same": 0,
+   "kind": "confusable_given"
+  }
+ ]
+}

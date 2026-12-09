@@ -1,0 +1,460 @@
+{
+ "n": 160,
+ "msPerImage": 422.27802596874983,
+ "summary": {
+  "typeOk": {
+   "clean": {
+    "ok": 79,
+    "n": 79
+   },
+   "photo": {
+    "ok": 80,
+    "n": 81
+   },
+   "all": {
+    "ok": 159,
+    "n": 160
+   }
+  },
+  "nameOk": {
+   "clean": {
+    "ok": 72,
+    "n": 79
+   },
+   "photo": {
+    "ok": 73,
+    "n": 81
+   },
+   "all": {
+    "ok": 145,
+    "n": 160
+   }
+  },
+  "dobOk": {
+   "clean": {
+    "ok": 66,
+    "n": 66
+   },
+   "photo": {
+    "ok": 49,
+    "n": 54
+   },
+   "all": {
+    "ok": 115,
+    "n": 120
+   }
+  },
+  "genderOk": {
+   "clean": {
+    "ok": 42,
+    "n": 42
+   },
+   "photo": {
+    "ok": 38,
+    "n": 38
+   },
+   "all": {
+    "ok": 80,
+    "n": 80
+   }
+  },
+  "fatherOk": {
+   "clean": {
+    "ok": 48,
+    "n": 48
+   },
+   "photo": {
+    "ok": 28,
+    "n": 32
+   },
+   "all": {
+    "ok": 76,
+    "n": 80
+   }
+  },
+  "localOk": {
+   "clean": {
+    "ok": 14,
+    "n": 18
+   },
+   "photo": {
+    "ok": 14,
+    "n": 22
+   },
+   "all": {
+    "ok": 28,
+    "n": 40
+   }
+  },
+  "last4Ok": {
+   "clean": {
+    "ok": 72,
+    "n": 79
+   },
+   "photo": {
+    "ok": 70,
+    "n": 81
+   },
+   "all": {
+    "ok": 142,
+    "n": 160
+   }
+  },
+  "masked": {
+   "clean": {
+    "ok": 79,
+    "n": 79
+   },
+   "photo": {
+    "ok": 80,
+    "n": 81
+   },
+   "all": {
+    "ok": 159,
+    "n": 160
+   }
+  }
+ },
+ "byType": {
+  "aadhaar": {
+   "typeOk": {
+    "ok": 40,
+    "n": 40
+   },
+   "nameOk": {
+    "ok": 38,
+    "n": 40
+   },
+   "dobOk": {
+    "ok": 36,
+    "n": 40
+   },
+   "genderOk": {
+    "ok": 40,
+    "n": 40
+   },
+   "fatherOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "localOk": {
+    "ok": 28,
+    "n": 40
+   },
+   "last4Ok": {
+    "ok": 37,
+    "n": 40
+   },
+   "masked": {
+    "ok": 40,
+    "n": 40
+   }
+  },
+  "pan": {
+   "typeOk": {
+    "ok": 40,
+    "n": 40
+   },
+   "nameOk": {
+    "ok": 35,
+    "n": 40
+   },
+   "dobOk": {
+    "ok": 40,
+    "n": 40
+   },
+   "genderOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "fatherOk": {
+    "ok": 39,
+    "n": 40
+   },
+   "localOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "last4Ok": {
+    "ok": 33,
+    "n": 40
+   },
+   "masked": {
+    "ok": 40,
+    "n": 40
+   }
+  },
+  "bank": {
+   "typeOk": {
+    "ok": 39,
+    "n": 40
+   },
+   "nameOk": {
+    "ok": 35,
+    "n": 40
+   },
+   "dobOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "genderOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "fatherOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "localOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "last4Ok": {
+    "ok": 36,
+    "n": 40
+   },
+   "masked": {
+    "ok": 40,
+    "n": 40
+   }
+  },
+  "voter": {
+   "typeOk": {
+    "ok": 40,
+    "n": 40
+   },
+   "nameOk": {
+    "ok": 37,
+    "n": 40
+   },
+   "dobOk": {
+    "ok": 39,
+    "n": 40
+   },
+   "genderOk": {
+    "ok": 40,
+    "n": 40
+   },
+   "fatherOk": {
+    "ok": 37,
+    "n": 40
+   },
+   "localOk": {
+    "ok": 0,
+    "n": 0
+   },
+   "last4Ok": {
+    "ok": 36,
+    "n": 40
+   },
+   "masked": {
+    "ok": 39,
+    "n": 40
+   }
+  }
+ },
+ "misses": [
+  {
+   "file": "006-bank.jpg",
+   "type": "bank",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "Seema Yaday",
+   "want": "Seema Yadav",
+   "last4Ok": true,
+   "maskedText": "==\n\nSPECIMEN « NOT A REAL DOCUMENT\n\nSAMPLE BANK OF INDIA\n\nSavings Account Passbook\n\nBranch: Varanasi\n\nCustomer Name: Seema Yaday |\n| A/c No: XXXXXXX6859 |\n| IFSC: PUNB0528907 |\n| CIF No: XXXXXXX1372 |\n",
+   "masked": true
+  },
+  {
+   "file": "009-pan.png",
+   "type": "pan",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "VENKATESH O",
+   "want": "VENKATESH D",
+   "dobOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nINCOME TAX DEPARTMENT GOVT. OF INDIA\nPermanent Account Number Card\nXXXXXX750A\nनाम / Name\nVENKATESH 0\nपिता का नाम / Father's Name:\nDINESH\n= की तारीख / Date of Birth\n27/12/1960\n",
+   "masked": true
+  },
+  {
+   "file": "051-voter.jpg",
+   "type": "voter",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "Rekha Pate",
+   "want": "Rekha Patel",
+   "dobOk": true,
+   "genderOk": true,
+   "fatherOk": false,
+   "last4Ok": true,
+   "maskedText": "ப * NOT A REAL DOCUME N\nELECTION COMMISSION OF INDIA\nElector Photo Identity Carg\nदी XXXXXX6937\nName : Rekha Pate\nFather's Name : Deepak Pate|\nSex : Female\nDate of Birth : 20/05/1954\n",
+   "masked": true
+  },
+  {
+   "file": "060-aadhaar.png",
+   "type": "aadhaar",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "Selvi",
+   "want": "Selvi R",
+   "dobOk": true,
+   "genderOk": true,
+   "localOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nGovernment of India\nசெல்விர\nSelvi ௩\n008: 20/09/1996\nFEMALE / பெண்\nXXXX XXXX 3201\nAadhaar - SPECIMEN\n",
+   "masked": true
+  },
+  {
+   "file": "061-pan.png",
+   "type": "pan",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "SELVIR",
+   "want": "SELVI R",
+   "dobOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nINCOME TAX DEPARTMENT GOVT. OF INDIA\nPermanent Account Number Card\nXXXXXX869F\nनाम / Name\nSELVIR\nपिता का नाम / Father's Name:\nRAMESH\n= की तारीख / Date of Birth\n20/09/1996\n",
+   "masked": true
+  },
+  {
+   "file": "062-bank.jpg",
+   "type": "bank",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "want": "Selvi R",
+   "last4Ok": true,
+   "maskedText": "இ ஙா A REAL DOCUMENT\nSAMPLE BANK OF INDIA\nSavings Account Passbook\nBranch: Pollachi\nCustomer Name: 5800 R\nAlc No: XXXXXXX7172\nIFSC: CNRB0143015\nCIF No: XXXXXXX1802\n",
+   "masked": true
+  },
+  {
+   "file": "073-pan.jpg",
+   "type": "pan",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "PERUMAL",
+   "want": "PRIYA P",
+   "dobOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT DOCUMENT\nAX | i \\RTMENT GOVT. OF INDIA\nAccount Number Card\n\n XXXXXX825A\n\n| எஙக\n\nகா\n| पिता का नाम / Father's Name\n\nPERUMAL\n\n. जन्म की तारीख / Date of Birth\n15/01/1959\n",
+   "masked": true
+  },
+  {
+   "file": "090-bank.jpg",
+   "type": "bank",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "want": "Revathi S",
+   "last4Ok": true,
+   "maskedText": "NOT A REAL DOCUMENT\nccount Passbook\n\nWadurai Main\n\nNam Revathi S\nXXXXXX1887\nXXXXXXX8513\n",
+   "masked": true
+  },
+  {
+   "file": "096-aadhaar.png",
+   "type": "aadhaar",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "Selvi",
+   "want": "Selvi R",
+   "dobOk": true,
+   "genderOk": true,
+   "localOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nGovernment of India\nசெல்விர\nSelvi ௩\nDOB: 25/11/1956\nFEMALE / பெண்\nXXXX XXXX 7320\nAadhaar - SPECIMEN\n",
+   "masked": true
+  },
+  {
+   "file": "097-pan.png",
+   "type": "pan",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "SELVIR",
+   "want": "SELVI R",
+   "dobOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nINCOME TAX DEPARTMENT GOVT. OF INDIA\nPermanent Account Number Card\nXXXXXX271N\nनाम / Name\nSELVIR\nपिता का नाम / Father's Name:\nRAMESH\n= की तारीख / Date of Birth\n25/11/1956\n",
+   "masked": true
+  },
+  {
+   "file": "098-bank.png",
+   "type": "bank",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "SELVIR",
+   "want": "Selvi R",
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nSAMPLE BANK OF INDIA\nSavings Account Passbook\n\nBranch: Madurai Main\nCustomer Name: SELVIR\n\nA/c No: XXXXXXXXXX3027\n\nIFSC: PUNB0272466\n\nCIF No: XXXXXXX7157\n",
+   "masked": true
+  },
+  {
+   "file": "119-voter.jpg",
+   "type": "voter",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "Suresh Mm",
+   "want": "Suresh M",
+   "dobOk": true,
+   "genderOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "ल्\nSPECIMEN - NOT A REAL DOCUMENT\nELECTION COMMISSION OF INDIA\nElector Photo Identity Card\nXXXXXX8293\nName : Suresh Mm\nFather's Name : Mariappan\nSex : Male |\n| Date of Birth : 27/09/1996 |\n|\n| |\n",
+   "masked": true
+  },
+  {
+   "file": "135-voter.jpg",
+   "type": "voter",
+   "photo": true,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "Suresh S i",
+   "want": "Suresh S",
+   "dobOk": true,
+   "genderOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "னு னை னை\n| 0 \\ |\nர + NOT A REAL DOCUMENT |\n| | COMMISSION OF INDIA |\n| oto Identity Card :\n| |\n| XXXXXX5430 |\n| Name : Suresh 5 i\n| Father's Name : Subramanian |\n§ Sex: Male |\n| Date of Birth : 22/11/1959 |\nந i\ni |\n| |\n| ்\n। i\n|. ol J\n",
+   "masked": true
+  },
+  {
+   "file": "149-pan.png",
+   "type": "pan",
+   "photo": false,
+   "typeOk": true,
+   "nameOk": false,
+   "got": "SARANYA S",
+   "want": "SARANYA G",
+   "dobOk": true,
+   "fatherOk": true,
+   "last4Ok": true,
+   "maskedText": "SPECIMEN - NOT A REAL DOCUMENT\nINCOME TAX DEPARTMENT GOVT. OF INDIA\nPermanent Account Number Card\nXXXXXX330E\nनाम / Name\nSARANYA 5\nपिता का नाम / Father's Name:\nGOPAL\n= की तारीख / Date of Birth\n03/04/1987\n",
+   "masked": true
+  },
+  {
+   "file": "154-bank.jpg",
+   "type": "bank",
+   "photo": true,
+   "typeOk": false,
+   "nameOk": false,
+   "want": "Selvi G",
+   "last4Ok": false,
+   "maskedText": "OT A REAL DOCUMENT\nANK OF INDIA\ncount book\naranasi\n- Name: Selvi G\nXXXXXXX3353\n",
+   "masked": true
+  }
+ ]
+}

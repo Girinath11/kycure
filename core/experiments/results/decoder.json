@@ -1,0 +1,56 @@
+{
+ "clean": {
+  "baseline": {
+   "top1": 25,
+   "n": 42
+  },
+  "ours": {
+   "top1": 40,
+   "n": 42
+  },
+  "oursTop3": 40
+ },
+ "typos": {
+  "baseline": {
+   "top1": 13,
+   "n": 42
+  },
+  "ours": {
+   "top1": 39,
+   "n": 42
+  },
+  "oursTop3": 39
+ },
+ "unrelatedRejected": {
+  "baseline": 6,
+  "ours": 6,
+  "n": 6
+ },
+ "misses": [
+  {
+   "s": "Your bank account is not linked with Aadhaar for DBT",
+   "want": "not_seeded",
+   "got": "auth_failed"
+  },
+  {
+   "s": "Please complete e-KYC to receive next installment",
+   "want": "ekyc_pending",
+   "got": null
+  },
+  {
+   "s": "Your bank account is not linked with eadhaar or DT",
+   "want": "not_seeded",
+   "got": "auth_failed"
+  },
+  {
+   "s": "Rejected: Name nismatch in Bank Account",
+   "want": "name_mismatch",
+   "got": "account_problem"
+  },
+  {
+   "s": "Plea5e omplete e-KYC to receive next installment",
+   "want": "ekyc_pending",
+   "got": null
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+export * from "./translit.js";
+export * from "./names.js";
+export * from "./extract.js";
+export * from "./crosscheck.js";
+export * from "./decoder.js";
+export * from "./letters.js";
+import naamModel from "./models/naam-model.json";
+import { setNameModel } from "./names.js";
+import type { MLPModel } from "./nn.js";
+setNameModel(naamModel as unknown as MLPModel);
+export { naamModel };

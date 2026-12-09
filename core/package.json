@@ -1,0 +1,17 @@
+{
+  "name": "@kycure/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "train": "tsx src/train-naam.ts",
+    "eval": "tsx experiments/eval.ts"
+  },
+  "devDependencies": {
+    "tesseract.js": "^7.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
