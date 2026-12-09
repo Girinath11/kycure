@@ -88,7 +88,8 @@ button, input, select, textarea { font: inherit; }
 .doc img { width: 96px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: none; }
 .doc .ph { width: 96px; height: 64px; border-radius: 8px; background: #f1eee6; display: grid; place-items: center; color: var(--muted); flex: none; }
 .doc .ph svg { width: 26px; height: 26px; }
-.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 15px; }
+.kv { display: grid; grid-template-columns: 1fr; gap: 0; font-size: 15px; margin: 4px 0 0; }
+.kv dt { font-size: 12.5px; margin-top: 4px; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; color: var(--ink); font-weight: 600; }
 label.field { display: flex; flex-direction: column; gap: 5px; font-size: 15px; color: var(--ink); font-weight: 600; }

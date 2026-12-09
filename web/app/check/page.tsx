@@ -81,7 +81,7 @@ export default function CheckPage() {
                       {d.fields.nameLocal && <><dt>{t("nameLocal")}</dt><dd>{d.fields.nameLocal}</dd></>}
                       {(d.fields.dob || d.fields.yob) && <><dt>{t("dob")}</dt><dd>{d.fields.dob ? d.fields.dob.split("-").reverse().join("/") : d.fields.yob}</dd></>}
                       {d.fields.gender && <><dt>{t("gender")}</dt><dd>{t(d.fields.gender)}</dd></>}
-                      {d.fields.idLast4 && <><dt>{t("last4")}</dt><dd>…{d.fields.idLast4}</dd></>}
+                      {d.fields.idLast4 && <><dt>{t("last4").split(" (")[0]}</dt><dd>…{d.fields.idLast4}</dd></>}
                     </dl>
                   </div>
                   <div className="stack" style={{ gap: 4 }}>
