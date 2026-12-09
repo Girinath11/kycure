@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Install everything", "type": "shell", "command": "npm install --prefix core && npm install --prefix web", "problemMatcher": [] },
+    { "label": "Start KYCure (http://localhost:3000)", "type": "shell", "command": "npm run dev", "options": { "cwd": "${workspaceFolder}/web" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "Run tests", "type": "shell", "command": "npm test", "options": { "cwd": "${workspaceFolder}/core" }, "group": "test", "problemMatcher": [] },
+    { "label": "Train NaamMatch", "type": "shell", "command": "npx tsx src/train-naam.ts", "options": { "cwd": "${workspaceFolder}/core" }, "problemMatcher": [] },
+    { "label": "Experiment: name matching vs baselines", "type": "shell", "command": "npx tsx experiments/eval-names.ts", "options": { "cwd": "${workspaceFolder}/core" }, "problemMatcher": [] },
+    { "label": "Experiment: status decoder", "type": "shell", "command": "npx tsx experiments/eval-decoder.ts", "options": { "cwd": "${workspaceFolder}/core" }, "problemMatcher": [] },
+    { "label": "Experiment: document reading (needs Python + Playwright)", "type": "shell", "command": "python3 experiments/make-specimens.py && npx tsx experiments/eval-ocr.ts", "options": { "cwd": "${workspaceFolder}/core" }, "problemMatcher": [] },
+    { "label": "Build static site", "type": "shell", "command": "npm run build", "options": { "cwd": "${workspaceFolder}/web" }, "problemMatcher": [] }
+  ]
+}

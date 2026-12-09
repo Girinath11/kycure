@@ -1,0 +1,7 @@
+{
+  "typescript.tsdk": "web/node_modules/typescript/lib",
+  "editor.formatOnSave": true,
+  "editor.tabSize": 2,
+  "files.exclude": { "**/node_modules": true, "**/.next": true, "web/out": true, "web/public/ocr": true },
+  "search.exclude": { "**/node_modules": true, "**/.next": true, "web/out": true, "web/public/ocr": true }
+}
