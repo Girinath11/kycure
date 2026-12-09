@@ -1,0 +1,286 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+
+\markboth{Manuscript submitted for review}{Girinath A: KYCure}
+\pagestyle{headings}
+
+\begin{document}
+
+\title{KYCure: On-Device Detection and Repair of Identity-Record Mismatches that Block Direct Benefit Transfers in India}
+
+\author{Girinath~A%
+\thanks{The author is with the Department of Electronics and Communication Engineering, Karunya Institute of Technology and Sciences, Coimbatore, India (e-mail: girinatha@karunya.edu.in).}%
+\thanks{Code, experiments and the live system: \url{https://github.com/Girinath11/kycure}, \url{https://kycure-app.vercel.app}.}}
+
+\maketitle
+
+\begin{abstract}
+Indian welfare payments are paid by Direct Benefit Transfer (DBT) into an Aadhaar-seeded bank account, and many payments stop not because a person is ineligible but because their records disagree: a name spelt one way on Aadhaar and another way in the bank, a date of birth that differs on the land record, an account that is not seeded, or an eKYC step left undone. Existing tools help citizens \emph{find} schemes; few help them find out \emph{why money already sanctioned does not arrive}. We present KYCure, a free, installable web application that reads a family's documents on the phone, compares every record with Aadhaar, explains each mismatch in English, Tamil or Hindi, and writes the correction letter. Nothing leaves the device: optical character recognition (OCR) runs in WebAssembly in the browser and identity numbers are masked before anything is shown or stored. The core is NaamMatch, a name-matching model for Indian names that combines Tamil and Devanagari transliteration, a phonetic key with Indian spelling rules, permutation-based token alignment and a 19-feature multilayer perceptron trained with our own backpropagation and Adam code. On 10,000 synthetic pairs built from names never seen in training it reaches F1 0.986 and ROC-AUC 0.997, against 0.830 for token-sorted Jaro-Winkler and 0.890 for a Soundex word set, and it catches 97\% of pairs that differ only in the father's initial, a case where string metrics catch 22--34\%. On 160 rendered specimen documents, half degraded like phone photos, the reader identifies the document type for 159, reads the name correctly for 91\% (clean) and 90\% (photo-like) and masks the identity number in 159, in about 0.4\,s per image. A status decoder based on character n-gram TF-IDF maps reworded portal rejection messages to their cause and fix for 40 of 42 (keyword lookup: 25) and for 39 of 42 with OCR-style typos (keyword: 13), while rejecting all unrelated text. All evaluations use synthetic or specimen data; testing with real families is the main open step.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Direct Benefit Transfer, Aadhaar, record linkage, name matching, transliteration, Indic languages, optical character recognition, privacy by design, progressive web application, e-governance
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{I}{ndia} pays pensions, farmer income support, scholarships and many other benefits by Direct Benefit Transfer: the money goes to the bank account that is \emph{seeded} with the beneficiary's Aadhaar number, and only one account can be seeded for DBT at a time. Before a payment is released, the scheme's records, the bank's records and the Aadhaar record are matched. When they disagree, the payment fails with a short message on a portal, such as ``Aadhaar not seeded'', ``name mismatch'' or ``eKYC pending''.
+
+Such failures are common in practice and hard for the beneficiary to diagnose. A family usually holds five or six documents issued at different times by different offices: Aadhaar, PAN, a bank passbook, a voter card, a ration card and a land record. The same person may appear as \emph{K Murugesan} on Aadhaar, \emph{Murugan K} in the bank and \emph{Murugan Kandasamy} on the land record. A literal comparison calls all three different; a loose one may call \emph{Murugan} and \emph{Murugesan} the same, which hides a real difference that an officer will reject. The person must also know which office fixes which record, what the rule is (an Aadhaar name can be changed only twice, date of birth and gender once each), and how to write the request.
+
+Research on Aadhaar in welfare has measured both sides of this problem. Biometric payment infrastructure reduced leakage and delay in large randomised evaluations \cite{muralidharan2016building,muralidharan2020identity}, while field studies documented people excluded by authentication and seeding failures \cite{khera2017impact,khalid2017jharkhand}. Government and civil-society tools focus on discovery and application: myScheme lists thousands of schemes with eligibility checks \cite{myscheme}, Jugalbandi answers scheme questions in chat \cite{jugalbandi}, and Haqdarshak runs a large network of field agents \cite{haqdarshak}. We found no tool that takes the citizen's own documents and answers the question ``why is my money stuck and what exactly do I do?''
+
+KYCure is built for that question, and it is designed for a family with a basic smartphone and no money to spend. Its contributions are:
+\begin{itemize}
+\item \textbf{NaamMatch}, a name matcher for Indian names across Latin, Tamil and Devanagari scripts that explains \emph{how} two names differ (format, order, expanded initial, spelling, missing word, different initial, different word), not only whether they match (Section~\ref{sec:naam}).
+\item \textbf{An on-device document reader} that classifies six Indian document types, extracts name, father's name, date of birth and gender, repairs typical OCR confusions in names and masks identity numbers before display (Section~\ref{sec:reader}).
+\item \textbf{A cross-check and readiness engine} that compares every document with Aadhaar, combines the result with five yes/no answers about seeding and eKYC, ranks problems by severity and produces a step-by-step fix with the right office and a filled correction letter (Section~\ref{sec:cross}).
+\item \textbf{A status decoder} that maps reworded or misread rejection messages to a cause and fix in three languages, and rejects unrelated text (Section~\ref{sec:decoder}).
+\item \textbf{A private, free deployment}: a static progressive web application with no server, no account and no database, plus the data generators and scripts that produce every number in this paper (Section~\ref{sec:system}).
+\end{itemize}
+
+\section{Literature Survey}
+\label{sec:related}
+
+\subsection{Aadhaar, DBT and Exclusion}
+Muralidharan, Niehaus and Sukhtankar evaluated biometric ``Smartcards'' for employment-guarantee and pension payments in Andhra Pradesh with a randomised rollout over about 19 million people, and found faster, more predictable and less corrupt payments without harming access \cite{muralidharan2016building}. A later experiment on Aadhaar-based authentication in the Public Distribution System studied the trade-off between leakage and exclusion when identity standards are tightened \cite{muralidharan2020identity}. Khera reviewed the use of Aadhaar in welfare and argued that it had become a source of exclusion with little evidence of reduced corruption \cite{khera2017impact}; a Jharkhand survey documented households losing rations to authentication and seeding failures \cite{khalid2017jharkhand}. Both lines of work agree that the cost of a record error falls on the beneficiary. KYCure does not take a side on mandatory identification; it tries to shorten the path from a failed payment to a fixed record.
+
+\subsection{Record Linkage and Name Matching}
+Newcombe \emph{et al.} introduced probabilistic linkage of vital records \cite{newcombe1959automatic}, and Fellegi and Sunter gave it a decision-theoretic basis in which field agreements are weighted by likelihood ratios and pairs fall into link, non-link or review \cite{fellegi1969theory}. Our three-way output (same person, unsure, different person) follows the same idea. For string fields, Jaro's comparator \cite{jaro1989advances} and Winkler's prefix bonus \cite{winkler1990string} remain standard, alongside edit distance \cite{levenshtein1966binary}. Phonetic codes such as Soundex \cite{knuth1973art} and Double Metaphone \cite{philips2000double} map similar-sounding names to one key, but they encode English spelling habits. Christen's book surveys these comparators and learned classifiers on comparison vectors \cite{christen2012data}, and Binette and Steorts review the statistical theory of entity resolution \cite{binette2022almost}. Indian names add problems these methods were not designed for: initials that stand for the father's or village name and are written before or after the given name, the same name in several scripts, regional spellings (\emph{Lakshmi}, \emph{Latchumi}), joined and split words (\emph{Karuppasamy}, \emph{Karuppa Samy}) and a common need to distinguish siblings who share an initial and surname. NaamMatch keeps the comparison-vector approach but builds its features around these cases.
+
+\subsection{Transliteration of Indic Scripts}
+Aksharantar provides 26 million transliteration pairs for 21 Indic languages and the IndicXlit model trained on them \cite{madhani2023aksharantar}. Neural transliteration is accurate but large for an offline phone application. Because KYCure only needs a stable Latin key for comparison, not a readable romanisation, it uses compact rule-based transliteration for Tamil and Devanagari with Tamil voicing and Hindi schwa-deletion rules (Section~\ref{sec:naam}).
+
+\subsection{OCR and Running Models in the Browser}
+Tesseract is an open OCR engine whose later versions use an LSTM recogniser \cite{smith2007overview}; tesseract.js compiles it to WebAssembly so that it runs inside a web page \cite{tesseractjs}. WebAssembly gives near-native speed in the browser with a sandboxed memory model \cite{haas2017wasm}, and service workers let a web application cache its code and data and work offline \cite{w3c2022sw}. KYCure uses these to keep identity documents on the phone.
+
+\subsection{Text Matching for Short Messages}
+TF-IDF weighting \cite{salton1988term} and character n-grams \cite{cavnar1994ngram} are robust to misspellings and need no training data, which suits short portal messages that may be typed by hand or read from a photo.
+
+\subsection{Privacy by Design}
+Cavoukian's principles ask that privacy be the default and be built into the design rather than added later \cite{cavoukian2009privacy}. A tool that asks poor families to photograph their Aadhaar card must meet this standard; KYCure therefore has no server that could receive the images.
+
+\subsection{Gap}
+Table~\ref{tab:compare} summarises existing tools against the needs of a family with a stuck payment. Discovery is well served; diagnosis of the family's own records is not.
+
+\begin{table}[t]
+\caption{Existing tools and KYCure}
+\label{tab:compare}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Need & myScheme & Jugalbandi & Haqdarshak & KYCure \\
+\midrule
+Find schemes and eligibility & yes & yes & yes & -- \\
+Read the family's documents & -- & -- & agent & on phone \\
+Compare names across scripts & -- & -- & manual & yes \\
+Explain a rejection message & -- & partly & agent & yes \\
+Write the correction letter & -- & -- & agent & yes \\
+Free, works offline, no upload & -- & -- & -- & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Overview}
+\label{sec:system}
+Fig.~\ref{fig:arch} shows the system. The user adds one or more family members and, for each, photographs or uploads documents. The reader extracts fields; the cross-check compares them with the member's Aadhaar and with each other; five questions (Is the mobile linked to Aadhaar? Is a bank account seeded? Is it this account? Is the account active? Is eKYC done?) fill in what documents cannot show. The result page shows a readiness score, the problems in order of severity, each with the responsible office, what to carry and a letter. Everything runs in the browser; the application is a static Next.js export that can be installed and used offline.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm and 4mm,
+ box/.style={draw, rounded corners=2pt, fill=#1, minimum height=6.5mm, align=center, text width=17mm},
+ box/.default={white}, >=Latex]
+\node[box=gray!12] (cam) {Photo / file\\of document};
+\node[box=green!10, right=of cam] (ocr) {OCR (Tesseract,\\WASM, eng+tam+hin)};
+\node[box=green!10, right=of ocr] (ext) {Classify, extract,\\fix digits, mask};
+\node[box=green!18, below=of ext] (naam) {NaamMatch\\19 features + MLP};
+\node[box=green!10, left=of naam] (cross) {Cross-check\\vs Aadhaar};
+\node[box=gray!12, left=of cross] (ans) {5 answers\\(seeding, eKYC)};
+\node[box=orange!15, below=of cross] (score) {Readiness score\\+ ranked issues};
+\node[box=orange!15, right=of score] (fix) {Fix steps, office,\\letter (en/ta/hi)};
+\node[box=gray!12, left=of score] (msg) {Portal message\\(text/photo/voice)};
+\node[box=orange!15, below=of score] (dec) {Status decoder\\(char TF-IDF)};
+\draw[->] (cam)--(ocr); \draw[->] (ocr)--(ext); \draw[->] (ext)--(naam);
+\draw[->] (naam)--(cross); \draw[->] (ans)--(cross); \draw[->] (cross)--(score); \draw[->] (score)--(fix);
+\draw[->] (msg)|-(dec); \draw[->] (dec)-|(fix);
+\begin{scope}[on background layer]
+\node[draw=green!50!black, dashed, rounded corners, inner sep=2.5mm, fit=(cam)(ocr)(ext)(naam)(ans)(dec)(fix)(msg), label={[font=\scriptsize]above:Runs entirely on the phone; nothing is uploaded}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{KYCure architecture. Green: models; orange: outputs shown to the user.}
+\label{fig:arch}
+\end{figure}
+
+\section{NaamMatch: Matching Indian Names}
+\label{sec:naam}
+\subsection{Normalisation and Transliteration}
+A name is lower-cased, honorifics (\emph{Shri}, \emph{Mr}, \emph{Smt}) and relation markers (\emph{S/O}, \emph{D/O}) are removed, and punctuation is split. Tokens of one letter, or followed by a dot, are marked as initials. A token in Tamil or Devanagari is transliterated to Latin. For Tamil, a stop is voiced between vowels and after a nasal (so \emph{\textit{murukan}} becomes \emph{murugan}), geminates are kept and the vowel sign is applied; for Devanagari, the inherent vowel is deleted at word end and between a vowel-final and a consonant-initial syllable, as in spoken Hindi.
+
+\subsection{Phonetic Keys}
+Each full word $w$ gets a loose key $k(w)$ built by ordered rewrite rules chosen for Indian spellings: \emph{zh}$\to$\emph{l} (Tamil \emph{zh}), \emph{tch}, \emph{ksh}, \emph{x}$\to$\emph{ks}, \emph{sw}$\to$\emph{s}, a voicing merge (\emph{g}$\to$\emph{k}, \emph{d}$\to$\emph{t}, \emph{b},\emph{v}$\to$\emph{p}), removal of aspiration \emph{h}, vowel-length and doubled-letter collapse, removal of an epenthetic vowel between consonant and \emph{r}, and dropping a final \emph{a}, \emph{e} or \emph{h}. Thus \emph{Lakshmi} and \emph{Latchumi} both give \emph{laksmi}. A second, coarser skeleton key keeps only the consonant sequence.
+
+\subsection{Alignment}
+Let $A=(a_1,\dots,a_m)$ and $B=(b_1,\dots,b_n)$ be the tokens. Because Indian names are written in different orders, we search over one-to-one assignments $\pi$ between tokens (all permutations of the shorter list, $\le 4$ tokens in practice) and maximise
+\begin{equation}
+S(\pi)=\sum_{(i,j)\in\pi} s(a_i,b_j),
+\end{equation}
+where $s$ is 1 for equal keys, the Jaro-Winkler similarity $\mathrm{JW}$ of the loose keys for two full words, 1 for an initial that equals the first letter of the other token (an \emph{expanded} initial) and a penalty for two different initials. Variants that join adjacent words are also tried, but a joined variant is accepted only if it aligns with a word on the other side whose loose key has edit-distance ratio at least 0.85; otherwise ``a word is missing'' explains the pair better.
+
+\subsection{Features and Classifier}
+From the best alignment we compute $d=19$ features $\mathbf{x}$: exact and set equality; mean and minimum similarity of aligned full words; counts of matched, conflicting and unmatched initials and unmatched full words; whether the longest (main) word is aligned; whole-string Jaro-Winkler; loose-key and skeleton equality; prefix extension; length ratio; cross-script flag; reordering and joining flags; the number of key-equal pairs; and the worst key distance among aligned pairs. A multilayer perceptron
+\begin{equation}
+\hat p=\sigma\!\left(\mathbf{w}_3^\top \phi(W_2\,\phi(W_1\mathbf{x}+\mathbf{b}_1)+\mathbf{b}_2)+b_3\right),
+\end{equation}
+with ReLU $\phi$ and sizes $19\!-\!32\!-\!16\!-\!1$, is trained by binary cross-entropy with $L_2=10^{-4}$, minibatches of 64 and Adam \cite{kingma2015adam} (learning rate $3\times10^{-3}$, 40 epochs). The network, backpropagation and optimiser are about 150 lines of our own TypeScript with no machine-learning library, so the model ships as a 26\,kB JSON file. Logistic regression and a $19\!-\!16\!-\!8\!-\!1$ network were compared on a validation split; the $32\!-\!16$ network was kept.
+
+\subsection{Verdicts and Explanations}
+The alignment also yields a list of differences of the kinds listed in Section~I. The probability is mapped to \emph{exact}, \emph{format only}, \emph{same person, spelling differs}, \emph{unsure} or \emph{different person}. Two rules override the network: a \emph{different word} (e.g.\ \emph{Murugan} vs.\ \emph{Murugesan}) or a \emph{conflicting initial} caps the verdict at \emph{unsure}, because those are exactly the cases an officer will question. The user sees the two names side by side with the differing parts highlighted (Fig.~\ref{fig:screens}).
+
+\subsection{Training Data}
+No public labelled set of Indian name pairs across documents exists, so we built a generator. It samples south-Indian patterns (initials + given name, with the father's name as initial or full word), north-Indian patterns (first, optional middle and surname) and Muslim names, from separate name pools for training and testing. Positive pairs apply one or more operators observed on real documents: case and punctuation change, reordering, initial expansion or omission, regional spelling, joining or splitting, OCR-like typos and script change. Negative pairs include random people, \emph{siblings} (same initial and surname, different given name), \emph{different initial} (same given name, different father) and \emph{confusable} given names (e.g.\ \emph{Rani} vs.\ \emph{Rajeshwari}). We train on 30,000 pairs and test on 10,000 pairs whose names never occur in training.
+
+\section{On-Device Document Reader}
+\label{sec:reader}
+An image is downscaled and passed to Tesseract (LSTM, \texttt{eng+tam+hin}) running in a web worker \cite{smith2007overview,tesseractjs}. The recognised text is classified as Aadhaar, PAN, bank passbook, voter card, ration card or land record by weighted keywords in all three languages. Per-type rules then read the fields: the line after a \emph{Name} label, a \emph{Father's Name} or \emph{S/O} field, a date or year of birth and the gender word in any script. Names are repaired for typical OCR confusions inside alphabetic words ($0\!\to\!O$, $1\!\to\!I$, $5\!\to\!S$, $8\!\to\!B$, $6\!\to\!G$, $2\!\to\!Z$) and stray table borders are removed; if the date-of-birth label is misread, the first line containing a valid date is used. Before any text is displayed or stored, all 12-digit Aadhaar and 16-digit VID numbers, PAN and voter (EPIC) numbers and bank account numbers, including numbers split by spaces, are replaced by \texttt{X} except their last four digits, and the matching boxes are blacked out on the preview image.
+
+\section{Cross-Check and Readiness}
+\label{sec:cross}
+Each document's name, date (or year) of birth and gender are compared with the member's Aadhaar, and fathers' names are compared between documents. The user's five answers add issues that no document shows: no seeded account, a different seeded account, an inactive account or pending eKYC. Each issue $i$ has a severity with cost $c_i\in\{0.02,0.05,0.12,0.25,0.45\}$ for info, low, medium, high and critical. The readiness score is
+\begin{equation}
+R=100\prod_i (1-c_i),
+\end{equation}
+which never reaches zero from many small issues yet drops sharply for one critical issue. A name that differs only by an expanded or missing initial is \emph{medium}; a spelling difference is \emph{high}; a missing seeded account is \emph{critical}. Each issue carries a fix: which office (UIDAI enrolment centre, bank branch, revenue office, CSC), what to carry, the official link, and where relevant the rule (Aadhaar name twice, date of birth and gender once each; demographic update fee) \cite{uidaiseeding,pmkisan}. Four letter templates (bank seeding, bank name correction, land record name correction, scheme record correction) are filled with the member's details in English, Tamil or Hindi and can be printed.
+
+\section{Status Decoder}
+\label{sec:decoder}
+Thirteen causes (e.g.\ \emph{not seeded}, \emph{seeded to another account}, \emph{name mismatch}, \emph{eKYC pending}, \emph{Aadhaar inactive}, \emph{land seeding pending}, \emph{duplicate}) each have a set of example phrases in three languages and a fix. An input message, typed, read from a screenshot or spoken, is lower-cased and represented by character 3- and 4-gram TF-IDF vectors \cite{salton1988term,cavnar1994ngram}. Its score for cause $c$ is
+\begin{equation}
+s_c=\max\!\Big(\max_{p\in P_c}\cos(\mathbf{v},\mathbf{v}_p),\;0.9\cdot[\exists p\in P_c: p\subseteq m]\Big),
+\end{equation}
+where the second term rewards a message $m$ that contains a pattern phrase verbatim. The best cause is returned if $s_c\ge0.4$; otherwise the decoder says it does not recognise the message and suggests asking the office, instead of guessing.
+
+\section{Experiments and Results}
+\subsection{Name Matching}
+Baselines are exact match after normalisation, Levenshtein ratio, Levenshtein and Jaro-Winkler on token-sorted strings, and Soundex code sets; each threshold is tuned for F1 on the validation split. ``Ours + LR'' is logistic regression on our 19 features. Table~\ref{tab:names} and Fig.~\ref{fig:f1} give the results on the 10,000 held-out pairs.
+
+\begin{table}[t]
+\caption{Name matching on 10,000 held-out pairs (50.1\% same person)}
+\label{tab:names}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & Acc. & Prec. & Rec. & F1 & AUC \\
+\midrule
+Exact (normalised) & 0.621 & 0.999 & 0.243 & 0.390 & -- \\
+Levenshtein ratio & 0.716 & 0.675 & 0.836 & 0.747 & 0.799 \\
+Token-sort Levenshtein & 0.796 & 0.730 & 0.939 & 0.822 & 0.904 \\
+Jaro-Winkler (sorted) & 0.816 & 0.772 & 0.898 & 0.830 & 0.906 \\
+Soundex token set & 0.888 & 0.882 & 0.897 & 0.890 & 0.896 \\
+Ours + logistic reg. & 0.974 & 0.964 & 0.983 & 0.974 & 0.994 \\
+\textbf{NaamMatch (MLP)} & \textbf{0.986} & \textbf{0.980} & \textbf{0.993} & \textbf{0.986} & \textbf{0.997} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/f1.pdf}
+\caption{F1 of each name matcher on held-out pairs.}
+\label{fig:f1}
+\end{figure}
+
+NaamMatch reduces errors from 11.2\% (Soundex set) to 1.4\%. Most of the gain comes from the features: logistic regression on the same features reaches F1 0.974, and the MLP adds 0.012. Fig.~\ref{fig:percat} shows where the gain lies. String metrics separate random people well but fail on the hardest negatives: pairs that differ only by the father's initial are correctly rejected 22\% (Levenshtein) to 34\% (Jaro-Winkler) of the time, against 97\% for NaamMatch (exact match rejects them too, but only because it rejects 76\% of true matches). Soundex fails on joined or split words (34\%) and scripts (59\%), where NaamMatch scores 96\%. Overall, 97.6\% of same-person pairs were shown as same person and 98.6\% of different-person pairs were flagged. Matching takes about 0.1\,ms per pair in Node.js.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/percat.pdf}
+\caption{Accuracy (\%) per pair category on held-out pairs.}
+\label{fig:percat}
+\end{figure}
+
+\subsection{Document Reading}
+We rendered 160 specimen cards (40 each of Aadhaar, PAN, bank passbook and voter card), every one marked ``SPECIMEN, NOT A REAL DOCUMENT'', with names from the test pool in English and, on Aadhaar, Tamil or Hindi. A random half were degraded like phone photos (rotation, perspective, blur, noise, uneven light, JPEG compression). Table~\ref{tab:ocr} reports field accuracy.
+
+\begin{table}[t]
+\caption{Document reader on 160 specimen cards}
+\label{tab:ocr}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Field & Clean & Photo-like & All \\
+\midrule
+Document type & 79/79 & 80/81 & 99.4\% \\
+Name (English) & 72/79 & 73/81 & 90.6\% \\
+Date / year of birth & 66/66 & 49/54 & 95.8\% \\
+Gender & 42/42 & 38/38 & 100\% \\
+Father's name & 48/48 & 28/32 & 95.0\% \\
+Name in Tamil/Hindi & 14/18 & 14/22 & 70.0\% \\
+ID last four digits & 72/79 & 70/81 & 88.8\% \\
+ID number masked & 79/79 & 80/81 & 99.4\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Type detection and masking are almost perfect. Most name errors are single letters (\emph{Yaday} for \emph{Yadav}); these still reach NaamMatch, which treats them as a spelling difference rather than a different person. Local-script names are the weakest field (70\%), so the application always shows the read name for the user to correct. Recognition took about 0.42\,s per image on a laptop CPU.
+
+\subsection{Status Decoder}
+We wrote 42 test messages worded differently from the pattern phrases (three or more per cause), a copy of each with OCR-style typos, and six unrelated sentences. The baseline is keyword lookup on the same phrases.
+
+\begin{table}[t]
+\caption{Status decoder, top-1 correct cause}
+\label{tab:dec}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Test set & Keyword lookup & Ours \\
+\midrule
+Reworded messages (42) & 25 (59.5\%) & \textbf{40 (95.2\%)} \\
+With typos (42) & 13 (31.0\%) & \textbf{39 (92.9\%)} \\
+Unrelated text rejected (6) & 6 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Of the five misses, two are an eKYC message the decoder declined to classify (a safe failure) and three are confusions between related causes (\emph{not seeded} vs.\ \emph{authentication failed}; \emph{name mismatch} vs.\ \emph{account problem}). An earlier threshold of 0.3 accepted unrelated text, so we raised it to 0.4.
+
+\subsection{Application}
+Fig.~\ref{fig:screens} shows the result and letter screens. The production build is about 2\,MB of application files plus 17\,MB of OCR engine and language data that is downloaded once and cached; afterwards the application works without a network. It is hosted for free as static files.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{figs/pair-result.png}\hfill
+\includegraphics[width=0.49\textwidth]{figs/pair-letter.png}
+\caption{Left: result for the demo family, with readiness score and a name compared across documents. Right: a correction letter in English and Tamil.}
+\label{fig:screens}
+\end{figure*}
+
+\section{Discussion and Limitations}
+\label{sec:limits}
+\emph{Synthetic data.} All learned components are evaluated on generated name pairs and rendered specimens. The generator encodes our understanding of how names vary; real records may vary in other ways, and real phone photos of worn cards are harder than our degradations. The numbers therefore show that the method works on the cases we model, not its accuracy in the field. Testing with consenting families at a Common Service Centre, with errors logged only on the device, is the next step.
+
+\emph{Scope.} KYCure reads four document types reliably and two (ration card, land record) with simple rules that vary by state. It covers Tamil and Hindi; other Indian languages need transliteration rules and OCR data. It cannot see official databases, so seeding and eKYC status come from the user's answers and from the official links it gives.
+
+\emph{Advice, not decisions.} KYCure tells the user what to check and where to go; the office decides. Every rule and link it shows comes from an official source and must be reviewed when rules change.
+
+\emph{Privacy.} Because there is no server, KYCure cannot leak documents it never receives. Saving a family on the phone is opt-in, and masked text is all that is saved.
+
+\section{Conclusion}
+Many welfare payments stop at a record mismatch that the beneficiary cannot see. KYCure brings the matching that officials perform to the citizen's own phone: it reads the family's documents privately, compares Indian names across scripts with a model that explains its decisions, decodes rejection messages, and writes the letter that fixes the record. On synthetic and specimen data, NaamMatch reaches F1 0.986 against 0.890 for the best string baseline and catches 97\% of different-father pairs that string metrics miss; the reader masks identity numbers in 159 of 160 cards; and the decoder explains 95\% of reworded messages. The system costs nothing to run. Future work is a field study with real families, more languages and document types, and a shared, privacy-preserving way for CSC operators to report new rejection messages.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
