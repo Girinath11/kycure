@@ -2,6 +2,8 @@
 
 **Find out why your government money is stuck, and fix it.**
 
+**Live app: https://kycure-app.vercel.app** (works on any phone, in English, Tamil and Hindi)
+
 Lakhs of Indians are eligible for and registered in schemes like PM-KISAN, pensions and scholarships, yet their payments fail because of small record problems: a name spelled differently on Aadhaar and the bank passbook, a different date of birth, a bank account that is not seeded with Aadhaar in the NPCI mapper, a dormant account, or pending eKYC.
 
 Government portals (myScheme, SAMAVESH, Jugalbandi) help people *find* schemes. KYCure helps *after* that, when the money does not arrive:
